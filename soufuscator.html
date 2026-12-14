@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Soufuscator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/fengari-web@0.1.4/dist/fengari-web.min.js"></script>
+<style>
+:root{
+  --bg0:#030712;--bg1:#0a1628;--bg2:#0f2744;
+  --blue:#3b82f6;--blue2:#60a5fa;--blue3:#1d4ed8;
+  --cyan:#22d3ee;--glass:rgba(15,39,68,.45);--stroke:rgba(96,165,250,.28);
+  --text:#e8eefc;--muted:#8ba3c7;--danger:#f87171;--ok:#34d399;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{
+  font-family:Inter,system-ui,sans-serif;color:var(--text);
+  background:
+    radial-gradient(1200px 600px at 10% -10%,rgba(29,78,216,.35),transparent 55%),
+    radial-gradient(900px 500px at 100% 0%,rgba(34,211,238,.12),transparent 50%),
+    radial-gradient(800px 400px at 50% 100%,rgba(59,130,246,.15),transparent 45%),
+    linear-gradient(165deg,var(--bg0),var(--bg1) 40%,#06101f);
+  background-attachment:fixed;
+  overflow-x:hidden;
+}
+body::before,body::after{content:"";position:fixed;border-radius:50%;filter:blur(60px);pointer-events:none;z-index:0}
+body::before{width:320px;height:320px;left:-80px;top:20%;background:rgba(37,99,235,.2)}
+body::after{width:260px;height:260px;right:-60px;bottom:10%;background:rgba(34,211,238,.12)}
+.orb{position:fixed;border-radius:50%;pointer-events:none;z-index:0;animation:float 12s ease-in-out infinite}
+.orb.a{width:18px;height:18px;left:12%;top:30%;background:rgba(96,165,250,.5);box-shadow:0 0 24px #3b82f6}
+.orb.b{width:12px;height:12px;right:18%;top:55%;background:rgba(34,211,238,.45);animation-delay:-4s}
+.orb.c{width:22px;height:22px;left:70%;top:18%;background:rgba(59,130,246,.35);animation-delay:-7s}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-28px)}}
+.wrap{position:relative;z-index:1;width:min(920px,calc(100% - 32px));margin:0 auto;padding:28px 0 48px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{
+  width:56px;height:56px;border-radius:16px;
+  background:linear-gradient(145deg,rgba(59,130,246,.35),rgba(15,39,68,.8));
+  border:1px solid var(--stroke);
+  box-shadow:0 0 0 1px rgba(255,255,255,.04),0 12px 40px rgba(37,99,235,.35),inset 0 1px 0 rgba(255,255,255,.12);
+  display:grid;place-items:center;backdrop-filter:blur(16px);
+}
+.logo svg{width:32px;height:32px}
+.brand h1{
+  font-family:Orbitron,sans-serif;font-weight:800;font-size:1.35rem;letter-spacing:.06em;
+  background:linear-gradient(90deg,#93c5fd,#60a5fa 40%,#22d3ee 80%,#93c5fd);
+  background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:shimmer 4s linear infinite;
+}
+@keyframes shimmer{to{background-position:200% center}}
+.brand p{font-size:.75rem;color:var(--muted);margin-top:2px}
+.badge{
+  font-size:.7rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+  padding:8px 12px;border-radius:999px;
+  background:rgba(59,130,246,.15);border:1px solid var(--stroke);color:var(--blue2);
+  backdrop-filter:blur(12px);
+}
+.glass{
+  background:var(--glass);border:1px solid var(--stroke);border-radius:22px;
+  backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4);
+  box-shadow:0 24px 80px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);
+}
+.card{padding:22px;margin-bottom:18px}
+.card h2{
+  font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--blue2);
+  margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid transparent;
+  border-image:linear-gradient(90deg,transparent,var(--blue),transparent) 1;
+}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.btn{
+  appearance:none;border:1px solid var(--stroke);background:rgba(37,99,235,.25);color:var(--text);
+  font-weight:600;font-size:.88rem;padding:12px 18px;border-radius:12px;cursor:pointer;
+  transition:transform .15s,box-shadow .15s,background .15s,border-color .15s;
+  backdrop-filter:blur(10px);
+}
+.btn:hover{transform:translateY(-1px);background:rgba(59,130,246,.4);border-color:rgba(96,165,250,.55);box-shadow:0 0 24px rgba(59,130,246,.35)}
+.btn:active{transform:translateY(0)}
+.btn.primary{background:linear-gradient(135deg,#1d4ed8,#2563eb);border-color:rgba(147,197,253,.4);box-shadow:0 8px 28px rgba(37,99,235,.4)}
+.btn.primary:hover{box-shadow:0 0 32px rgba(59,130,246,.55)}
+.btn.ghost{background:rgba(255,255,255,.04)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+input[type=file]{display:none}
+textarea{
+  width:100%;min-height:200px;resize:vertical;padding:14px 16px;border-radius:14px;
+  border:1px solid var(--stroke);background:rgba(3,7,18,.55);color:var(--text);
+  font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.82rem;line-height:1.5;
+  outline:none;transition:border-color .2s,box-shadow .2s;
+}
+textarea:focus{border-color:rgba(96,165,250,.65);box-shadow:0 0 0 3px rgba(59,130,246,.2)}
+.feats{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.feat{
+  display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;
+  background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.2);font-size:.78rem;color:var(--muted);
+}
+.feat i{width:8px;height:8px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan);flex-shrink:0}
+.status{font-size:.82rem;color:var(--muted);min-height:1.2em}
+.status.err{color:var(--danger)}
+.status.ok{color:var(--ok)}
+.foot{margin-top:10px;font-size:.72rem;color:var(--muted);text-align:center}
+@media(max-width:600px){.brand h1{font-size:1.05rem}.logo{width:48px;height:48px}}
+</style>
+</head>
+<body>
+<div class="orb a"></div><div class="orb b"></div><div class="orb c"></div>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo" title="Soufuscator">
+        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#93c5fd"/><stop offset=".5" stop-color="#3b82f6"/><stop offset="1" stop-color="#22d3ee"/>
+            </linearGradient>
+          </defs>
+          <path d="M32 6L54 18V38L32 50L10 38V18L32 6Z" stroke="url(#g)" stroke-width="2.4" fill="rgba(59,130,246,.15)"/>
+          <path d="M32 16L44 23V37L32 44L20 37V23L32 16Z" stroke="url(#g)" stroke-width="1.8" fill="rgba(34,211,238,.12)"/>
+          <circle cx="32" cy="30" r="5" fill="url(#g)"/>
+        </svg>
+      </div>
+      <div>
+        <h1>SOUFUSCATOR</h1>
+        <p>Custom ISA · Max protection · 1.2.0</p>
+      </div>
+    </div>
+    <div class="badge">ALL LAYERS MAX</div>
+  </header>
+
+  <section class="glass card">
+    <h2>Protection layers (locked on)</h2>
+    <div class="feats">
+      <div class="feat"><i></i>Custom scrambled ISA</div>
+      <div class="feat"><i></i>MBA arithmetic</div>
+      <div class="feat"><i></i>Encrypted constant pool</div>
+      <div class="feat"><i></i>Field-encoded operands</div>
+      <div class="feat"><i></i>Nested closure protos</div>
+      <div class="feat"><i></i>Anti-env desync</div>
+      <div class="feat"><i></i>Life wrapper</div>
+      <div class="feat"><i></i>Numeric + generic for</div>
+    </div>
+  </section>
+
+  <section class="glass card">
+    <h2>Source</h2>
+    <div class="row">
+      <button class="btn ghost" type="button" id="btnUpload">Upload .lua</button>
+      <button class="btn ghost" type="button" id="btnClear">Clear</button>
+      <input type="file" id="fileIn" accept=".lua,.luau,.txt,text/plain"/>
+    </div>
+    <textarea id="src" spellcheck="false" placeholder="Paste Lua / Luau source or upload a file…"></textarea>
+  </section>
+
+  <section class="glass card">
+    <h2>Output</h2>
+    <div class="row">
+      <button class="btn primary" type="button" id="btnProtect">Protect</button>
+      <button class="btn ghost" type="button" id="btnCopy" disabled>Copy</button>
+      <button class="btn ghost" type="button" id="btnDownload" disabled>Download protected.lua</button>
+    </div>
+    <p class="status" id="status">Ready</p>
+    <textarea id="out" spellcheck="false" placeholder="Protected output appears here…" readonly></textarea>
+  </section>
+  <p class="foot">Soufuscator · black / blue glass · deploy as static on Render</p>
+</div>
+<script>
+const MODULE_LUA = `--[[ Soufuscator 1.2.0 ]]
+local SF = { _VERSION = "1.2.0" }
+
+local bit = bit32 or bit
+local bxor, band, bnot, rshift, lshift = bit.bxor, bit.band, bit.bnot, bit.rshift, bit.lshift
+
+local function xs32(s)
+	s = bxor(s, lshift(s, 13))
+	s = bxor(s, rshift(s, 17))
+	s = bxor(s, lshift(s, 5))
+	return s % 2147483647, s
+end
+
+local KW = {
+	["and"]=1,["break"]=1,["do"]=1,["else"]=1,["elseif"]=1,["end"]=1,
+	["false"]=1,["for"]=1,["function"]=1,["goto"]=1,["if"]=1,["in"]=1,
+	["local"]=1,["nil"]=1,["not"]=1,["or"]=1,["repeat"]=1,["return"]=1,
+	["then"]=1,["true"]=1,["until"]=1,["while"]=1,
+}
+local SKIP = {
+	_G=1,_ENV=1,pairs=1,ipairs=1,next=1,type=1,pcall=1,xpcall=1,error=1,
+	assert=1,select=1,unpack=1,table=1,string=1,math=1,bit32=1,bit=1,
+	coroutine=1,require=1,game=1,workspace=1,script=1,Instance=1,Vector3=1,
+	Vector2=1,CFrame=1,Color3=1,UDim2=1,UDim=1,Enum=1,tick=1,time=1,
+	wait=1,delay=1,spawn=1,print=1,warn=1,tostring=1,tonumber=1,
+	setmetatable=1,getmetatable=1,rawget=1,rawset=1,rawequal=1,task=1,
+	shared=1,loadstring=1,getfenv=1,setfenv=1,newproxy=1,Ray=1,
+}
+
+local function lex(src)
+	local t, i, n = {}, 1, #src
+	local function pk(k) return src:sub(i+(k or 0), i+(k or 0)) end
+	while i <= n do
+		local c = pk()
+		if c:match("%s") then
+			while i <= n and src:sub(i,i):match("%s") do i=i+1 end
+		elseif c == "-" and pk(1) == "-" then
+			i = i + 2
+			if pk() == "[" and pk(1) == "[" then
+				local k = src:find("%]%]", i)
+				i = k and k + 2 or n + 1
+			else
+				while i <= n and pk() ~= "\\n" do i = i + 1 end
+			end
+		elseif c == "'" or c == '"' then
+			local q, j, esc = c, i + 1, false
+			while j <= n do
+				local ch = src:sub(j,j)
+				if esc then esc = false
+				elseif ch == "\\\\" then esc = true
+				elseif ch == q then break end
+				j = j + 1
+			end
+			local raw = src:sub(i, j)
+			local inner = raw:sub(2, -2)
+			inner = inner:gsub("\\\\n", "\\n"):gsub("\\\\t", "\\t"):gsub("\\\\r", "\\r"):gsub("\\\\\\\\", "\\\\"):gsub("\\\\'", "'"):gsub('\\\\"', '"')
+			t[#t+1] = { k = "str", v = inner }
+			i = j + 1
+		elseif c == "[" and pk(1) == "[" then
+			local k = src:find("%]%]", i + 2)
+			t[#t+1] = { k = "str", v = src:sub(i + 2, (k or n) - 1) }
+			i = k and k + 2 or n + 1
+		elseif c:match("[%a_]") then
+			local j = i + 1
+			while j <= n and src:sub(j,j):match("[%w_]") do j = j + 1 end
+			local w = src:sub(i, j - 1)
+			t[#t+1] = { k = KW[w] and "kw" or "id", v = w }
+			i = j
+		elseif c:match("%d") or (c == "." and pk(1):match("%d")) then
+			local j = i + 1
+			while j <= n and src:sub(j,j):match("[%d%.eExXa-fA-F]") do j = j + 1 end
+			t[#t+1] = { k = "num", v = tonumber(src:sub(i, j - 1)) or 0 }
+			i = j
+		elseif c == "." and pk(1) == "." then
+			if pk(2) == "." then t[#t+1] = { k = "op", v = "..." }; i = i + 3
+			else t[#t+1] = { k = "op", v = ".." }; i = i + 2 end
+		elseif c == "=" and pk(1) == "=" then t[#t+1] = { k = "op", v = "==" }; i = i + 2
+		elseif c == "~" and pk(1) == "=" then t[#t+1] = { k = "op", v = "~=" }; i = i + 2
+		elseif c == "<" and pk(1) == "=" then t[#t+1] = { k = "op", v = "<=" }; i = i + 2
+		elseif c == ">" and pk(1) == "=" then t[#t+1] = { k = "op", v = ">=" }; i = i + 2
+		else
+			t[#t+1] = { k = "op", v = c }
+			i = i + 1
+		end
+	end
+	t[#t+1] = { k = "eof", v = "" }
+	return t
+end
+
+local SEM = {
+	"MOVE","LOADK","LOADN","LOADB","LOADNIL",
+	"GETGLOBAL","SETGLOBAL","GETTABLE","SETTABLE","NEWTABLE",
+	"ADD","SUB","MUL","DIV","MOD","POW","UNM","NOT","LEN","CONCAT",
+	"JMP","EQ","LT","LE","TEST","TESTF",
+	"CALL","RETURN","CLOSURE","GETUPVAL","SETUPVAL",
+	"FORPREP","FORLOOP","SELF","HALT","NOP","TFORCALL","TFORLOOP",
+}
+
+local function new_state(seed)
+	local st = {
+		seed = seed, rng = seed,
+		ops = {}, K = {}, Kmap = {},
+		protos = {}, free_reg = 0, max_reg = 0,
+		locals = {}, scope = {}, upvals = {},
+	}
+	function st:rnd()
+		local v, s = xs32(self.rng); self.rng = s; return v
+	end
+	function st:k(val)
+		local key = type(val) .. "\\0" .. tostring(val)
+		if self.Kmap[key] then return self.Kmap[key] end
+		self.K[#self.K+1] = val
+		self.Kmap[key] = #self.K
+		return #self.K
+	end
+	function st:emit(sem, a, b, c, kv)
+		self.ops[#self.ops+1] = { sem, a or 0, b or 0, c or 0, kv or 0 }
+		return #self.ops
+	end
+	function st:reg()
+		local r = self.free_reg
+		self.free_reg = r + 1
+		if self.free_reg > self.max_reg then self.max_reg = self.free_reg end
+		return r
+	end
+	function st:push_scope() self.scope[#self.scope+1] = {} end
+	function st:pop_scope()
+		local s = self.scope[#self.scope]
+		self.scope[#self.scope] = nil
+		if s then for n, r in pairs(s) do if self.locals[n] == r then self.locals[n] = nil end end end
+	end
+	function st:decl(name)
+		local r = self:reg()
+		self.locals[name] = r
+		local sc = self.scope[#self.scope]
+		if sc then sc[name] = r end
+		return r
+	end
+	function st:name(name) return self.locals[name] end
+	return st
+end
+
+local function field_enc(v, k)
+	v = v % 512
+	k = band(k, 255)
+	return bxor((v + 37 + k) % 512, k)
+end
+
+local function compile(src, seed)
+	local tokens = lex(src)
+	local p = 1
+	local function cur() return tokens[p] end
+	local function ok(k, v)
+		local t = cur(); if not t then return false end
+		if k and t.k ~= k then return false end
+		if v and t.v ~= v then return false end
+		return true
+	end
+	local function take(k, v)
+		if not ok(k, v) then return nil end
+		local t = cur(); p = p + 1; return t
+	end
+	local function need(k, v)
+		local t = take(k, v)
+		if not t then
+			error(string.format("parse@%d want %s %s got %s %s", p, tostring(k), tostring(v), tostring(cur() and cur().k), tostring(cur() and cur().v)))
+		end
+		return t
+	end
+
+	local S = new_state(seed)
+	S:push_scope()
+	local expr, stat, block
+
+	local function atom()
+		if take("kw", "nil") then local r = S:reg(); S:emit("LOADNIL", r); return r
+		elseif take("kw", "true") then local r = S:reg(); S:emit("LOADB", r, 1); return r
+		elseif take("kw", "false") then local r = S:reg(); S:emit("LOADB", r, 0); return r
+		elseif ok("num") then
+			local n = take("num").v; local r = S:reg(); S:emit("LOADN", r, 0, 0, n); return r
+		elseif ok("str") then
+			local s = take("str").v; local r = S:reg(); S:emit("LOADK", r, 0, 0, S:k(s)); return r
+		elseif ok("id") then
+			local name = take("id").v
+			local loc = S:name(name)
+			if loc then local r = S:reg(); S:emit("MOVE", r, loc); return r end
+			local r = S:reg(); S:emit("GETGLOBAL", r, 0, 0, S:k(name)); return r
+		elseif take("op", "(") then
+			local r = expr(0); need("op", ")"); return r
+		elseif take("op", "{") then
+			local r = S:reg(); S:emit("NEWTABLE", r)
+			if not ok("op", "}") then
+				local idx = 1
+				while not ok("op", "}") do
+					if ok("id") and tokens[p+1] and tokens[p+1].k == "op" and tokens[p+1].v == "=" then
+						local key = take("id").v; need("op", "=")
+						local val = expr(0)
+						local kr = S:reg(); S:emit("LOADK", kr, 0, 0, S:k(key))
+						S:emit("SETTABLE", r, kr, val)
+					elseif take("op", "[") then
+						local key = expr(0); need("op", "]"); need("op", "=")
+						local val = expr(0)
+						S:emit("SETTABLE", r, key, val)
+					else
+						local val = expr(0)
+						local ir = S:reg(); S:emit("LOADN", ir, 0, 0, idx)
+						S:emit("SETTABLE", r, ir, val); idx = idx + 1
+					end
+					if not (take("op", ",") or take("op", ";")) then break end
+				end
+			end
+			need("op", "}")
+			return r
+		elseif take("kw", "function") then
+			need("op", "(")
+			local save_ops, save_free, save_locals, save_scope = S.ops, S.free_reg, S.locals, S.scope
+			S.ops = {}; S.free_reg = 0; S.locals = {}; S.scope = {}; S:push_scope()
+			while not take("op", ")") do
+				if ok("id") then S:decl(take("id").v) end
+				take("op", ",")
+				if ok("op", "...") then take("op", "...") end
+			end
+			block()
+			S:emit("RETURN", 0, 0)
+			S:pop_scope()
+			local proto = { ops = S.ops, max_reg = S.max_reg }
+			S.ops, S.free_reg, S.locals, S.scope = save_ops, save_free, save_locals, save_scope
+			S.protos[#S.protos+1] = proto
+			local r = S:reg(); S:emit("CLOSURE", r, 0, 0, #S.protos)
+			need("kw", "end")
+			return r
+		end
+		error("atom@" .. p)
+	end
+
+	local function suffixed(r)
+		while true do
+			if take("op", ".") then
+				local name = need("id").v
+				local kr = S:reg(); S:emit("LOADK", kr, 0, 0, S:k(name))
+				local out = S:reg(); S:emit("GETTABLE", out, r, kr); r = out
+			elseif take("op", "[") then
+				local key = expr(0); need("op", "]")
+				local out = S:reg(); S:emit("GETTABLE", out, r, key); r = out
+			elseif take("op", "(") then
+				local args = {}
+				if not ok("op", ")") then repeat args[#args+1] = expr(0) until not take("op", ",") end
+				need("op", ")")
+				local base = r
+				for i, ar in ipairs(args) do
+					local dest = base + i
+					while S.free_reg <= dest do S:reg() end
+					S:emit("MOVE", dest, ar)
+				end
+				S:emit("CALL", base, #args, 1)
+				r = base
+			elseif take("op", ":") then
+				local name = need("id").v; need("op", "(")
+				local args = {}
+				if not ok("op", ")") then repeat args[#args+1] = expr(0) until not take("op", ",") end
+				need("op", ")")
+				local kr = S:reg(); S:emit("LOADK", kr, 0, 0, S:k(name))
+				local selfr = S:reg(); S:emit("SELF", selfr, r, kr)
+				for i, ar in ipairs(args) do
+					local dest = selfr + 1 + i
+					while S.free_reg <= dest do S:reg() end
+					S:emit("MOVE", dest, ar)
+				end
+				S:emit("CALL", selfr, #args + 1, 1)
+				r = selfr
+			else break end
+		end
+		return r
+	end
+
+	local function primary() return suffixed(atom()) end
+
+	local function unary()
+		if take("kw", "not") then local a = unary(); local r = S:reg(); S:emit("NOT", r, a); return r
+		elseif take("op", "-") then local a = unary(); local r = S:reg(); S:emit("UNM", r, a); return r
+		elseif take("op", "#") then local a = unary(); local r = S:reg(); S:emit("LEN", r, a); return r
+		end
+		return primary()
+	end
+
+	local prec = {
+		["or"]=1,["and"]=2,["<"]=3,[">"]=3,["<="]=3,[">="]=3,["~="]=3,["=="]=3,
+		[".."]=4,["+"]=5,["-"]=5,["*"]=6,["/"]=6,["%"]=6,["^"]=7,
+	}
+
+	expr = function(min_p)
+		local left = unary()
+		while true do
+			local t = cur()
+			if not t or (t.k ~= "kw" and t.k ~= "op") then break end
+			local op = t.v
+			local pr = prec[op]
+			if not pr or pr < min_p then break end
+			take()
+			if op == "and" then
+				-- short-circuit: if not left then left else right
+				S:emit("TESTF", left, 0) -- if left falsy, skip right
+				local j = S:emit("JMP", 0, 0, 0, 0)
+				local right = expr(pr + 1)
+				S:emit("MOVE", left, right)
+				S.ops[j][5] = #S.ops + 1 - j
+			elseif op == "or" then
+				S:emit("TEST", left, 0) -- if left truthy skip right
+				local j = S:emit("JMP", 0, 0, 0, 0)
+				local right = expr(pr + 1)
+				S:emit("MOVE", left, right)
+				S.ops[j][5] = #S.ops + 1 - j
+			else
+				local right = expr(pr + 1)
+				local r = S:reg()
+				if op == "+" then S:emit("ADD", r, left, right)
+				elseif op == "-" then S:emit("SUB", r, left, right)
+				elseif op == "*" then S:emit("MUL", r, left, right)
+				elseif op == "/" then S:emit("DIV", r, left, right)
+				elseif op == "%" then S:emit("MOD", r, left, right)
+				elseif op == "^" then S:emit("POW", r, left, right)
+				elseif op == ".." then S:emit("CONCAT", r, left, right)
+				elseif op == "==" then S:emit("EQ", r, left, right)
+				elseif op == "~=" then
+					S:emit("EQ", r, left, right); local n = S:reg(); S:emit("NOT", n, r); r = n
+				elseif op == "<" then S:emit("LT", r, left, right)
+				elseif op == "<=" then S:emit("LE", r, left, right)
+				elseif op == ">" then S:emit("LT", r, right, left)
+				elseif op == ">=" then S:emit("LE", r, right, left)
+				end
+				left = r
+			end
+		end
+		return left
+	end
+
+	stat = function()
+		if take("kw", "local") then
+			if take("kw", "function") then
+				local name = need("id").v
+				local r = S:decl(name)
+				need("op", "(")
+				local save_ops, save_free, save_locals, save_scope = S.ops, S.free_reg, S.locals, S.scope
+				S.ops = {}; S.free_reg = 0; S.locals = {}; S.scope = {}; S:push_scope()
+				while not take("op", ")") do
+					if ok("id") then S:decl(take("id").v) end
+					take("op", ",")
+					if ok("op", "...") then take("op", "...") end
+				end
+				block(); S:emit("RETURN", 0, 0); S:pop_scope()
+				local proto = { ops = S.ops, max_reg = S.max_reg }
+				S.ops, S.free_reg, S.locals, S.scope = save_ops, save_free, save_locals, save_scope
+				S.protos[#S.protos+1] = proto
+				S:emit("CLOSURE", r, 0, 0, #S.protos)
+				need("kw", "end")
+				return
+			end
+			local names = {}
+			repeat names[#names+1] = need("id").v until not take("op", ",")
+			local vals = {}
+			if take("op", "=") then repeat vals[#vals+1] = expr(0) until not take("op", ",") end
+			for i, name in ipairs(names) do
+				local r = S:decl(name)
+				if vals[i] then S:emit("MOVE", r, vals[i]) else S:emit("LOADNIL", r) end
+			end
+			return
+		end
+		if take("kw", "function") then
+			local name = need("id").v
+			need("op", "(")
+			local save_ops, save_free, save_locals, save_scope = S.ops, S.free_reg, S.locals, S.scope
+			S.ops = {}; S.free_reg = 0; S.locals = {}; S.scope = {}; S:push_scope()
+			while not take("op", ")") do
+				if ok("id") then S:decl(take("id").v) end
+				take("op", ",")
+				if ok("op", "...") then take("op", "...") end
+			end
+			block(); S:emit("RETURN", 0, 0); S:pop_scope()
+			local proto = { ops = S.ops, max_reg = S.max_reg }
+			S.ops, S.free_reg, S.locals, S.scope = save_ops, save_free, save_locals, save_scope
+			S.protos[#S.protos+1] = proto
+			local r = S:reg(); S:emit("CLOSURE", r, 0, 0, #S.protos)
+			S:emit("SETGLOBAL", r, 0, 0, S:k(name))
+			need("kw", "end")
+			return
+		end
+		if take("kw", "if") then
+			local function patch(at, to) S.ops[at][5] = to - at end
+			local cond = expr(0); need("kw", "then")
+			S:emit("TESTF", cond, 0)
+			local jmp_false = S:emit("JMP", 0, 0, 0, 0)
+			block()
+			local ends = {}
+			while take("kw", "elseif") do
+				ends[#ends+1] = S:emit("JMP", 0, 0, 0, 0)
+				patch(jmp_false, #S.ops + 1)
+				cond = expr(0); need("kw", "then")
+				S:emit("TESTF", cond, 0)
+				jmp_false = S:emit("JMP", 0, 0, 0, 0)
+				block()
+			end
+			if take("kw", "else") then
+				ends[#ends+1] = S:emit("JMP", 0, 0, 0, 0)
+				patch(jmp_false, #S.ops + 1)
+				block()
+			else
+				patch(jmp_false, #S.ops + 1)
+			end
+			local fin = #S.ops + 1
+			for _, at in ipairs(ends) do patch(at, fin) end
+			need("kw", "end")
+			return
+		end
+		if take("kw", "while") then
+			local head = #S.ops + 1
+			local cond = expr(0); need("kw", "do")
+			S:emit("TESTF", cond, 0)
+			local jmp_out = S:emit("JMP", 0, 0, 0, 0)
+			block()
+			S:emit("JMP", 0, 0, 0, head - (#S.ops + 1))
+			S.ops[jmp_out][5] = #S.ops + 1 - jmp_out
+			need("kw", "end")
+			return
+		end
+		if take("kw", "repeat") then
+			local head = #S.ops + 1
+			block(); need("kw", "until")
+			local cond = expr(0)
+			S:emit("TESTF", cond, 0)
+			S:emit("JMP", 0, 0, 0, head - (#S.ops + 1))
+			return
+		end
+		if take("kw", "for") then
+			local vname = need("id").v
+			if take("op", "=") then
+				S:push_scope()
+				local r_idx = S:decl(vname)
+				local r_limit, r_step = S:reg(), S:reg()
+				local e1 = expr(0); need("op", ",")
+				local e2 = expr(0)
+				local e3 = take("op", ",") and expr(0) or nil
+				need("kw", "do")
+				S:emit("MOVE", r_idx, e1)
+				S:emit("MOVE", r_limit, e2)
+				if e3 then S:emit("MOVE", r_step, e3) else S:emit("LOADN", r_step, 0, 0, 1) end
+				local prep_at = S:emit("FORPREP", r_idx, r_step, 0, 0)
+				local body_pc = #S.ops + 1
+				block()
+				local loop_at = S:emit("FORLOOP", r_idx, r_limit, r_step, body_pc - (#S.ops + 1))
+				S.ops[prep_at][5] = loop_at - prep_at
+				need("kw", "end"); S:pop_scope()
+				return
+			end
+			-- generic for: for k,v in iter do
+			local names = { vname }
+			while take("op", ",") do names[#names+1] = need("id").v end
+			need("kw", "in")
+			local iter = expr(0)
+			need("kw", "do")
+			S:push_scope()
+			local r_gen, r_state, r_ctrl = S:reg(), S:reg(), S:reg()
+			S:emit("MOVE", r_gen, iter)
+			-- simplified: CALL iter once style — store generator
+			for _, n in ipairs(names) do S:decl(n) end
+			local head = #S.ops + 1
+			S:emit("TFORCALL", r_gen, #names, 0, 0)
+			local jout = S:emit("JMP", 0, 0, 0, 0)
+			for i, n in ipairs(names) do
+				S:emit("MOVE", S:name(n), r_gen + i)
+			end
+			block()
+			S:emit("JMP", 0, 0, 0, head - (#S.ops + 1))
+			S.ops[jout][5] = #S.ops + 1 - jout
+			need("kw", "end"); S:pop_scope()
+			return
+		end
+		if take("kw", "return") then
+			if cur().k == "kw" or cur().k == "eof" or (cur().k == "op" and (cur().v == ";" or cur().v == "end")) then
+				S:emit("RETURN", 0, 0)
+			else
+				local r = expr(0); S:emit("RETURN", r, 1)
+			end
+			take("op", ";"); return
+		end
+		if take("kw", "break") then
+			S:emit("JMP", 0, 0, 0, 99999)
+			return
+		end
+		if take("kw", "do") then
+			S:push_scope(); block(); S:pop_scope(); need("kw", "end"); return
+		end
+		if ok("id") and tokens[p+1] and tokens[p+1].k == "op" and tokens[p+1].v == "=" then
+			local name = take("id").v; need("op", "=")
+			local val = expr(0)
+			local loc = S:name(name)
+			if loc then S:emit("MOVE", loc, val)
+			else S:emit("SETGLOBAL", val, 0, 0, S:k(name)) end
+			take("op", ";"); return
+		end
+		if ok("id") or ok("op", "(") or ok("str") or ok("kw", "function") then
+			expr(0); take("op", ";"); return
+		end
+		if take("op", ";") then return end
+		error("stat@" .. p .. " " .. tostring(cur().k) .. " " .. tostring(cur().v))
+	end
+
+	block = function()
+		while true do
+			local t = cur()
+			if not t or t.k == "eof" then break end
+			if t.k == "kw" and (t.v == "end" or t.v == "else" or t.v == "elseif" or t.v == "until") then break end
+			stat()
+		end
+	end
+
+	block()
+	S:emit("HALT", 0)
+	S:pop_scope()
+	return S
+end
+
+local function encrypt_bytes(str, key)
+	local o, k = {}, key
+	for i = 1, #str do
+		k = (k * 1103515245 + 12345) % 2147483648
+		o[i] = bxor(str:byte(i), band(rshift(k, 16), 255))
+	end
+	return o
+end
+
+local function encode_proto_ops(ops, op_id, fk)
+	local OP, A, B, C, Kv = {}, {}, {}, {}, {}
+	for i, ins in ipairs(ops) do
+		OP[i] = op_id[ins[1]] or op_id.NOP
+		A[i] = field_enc(ins[2] or 0, fk + i)
+		B[i] = field_enc(ins[3] or 0, fk + i * 3)
+		C[i] = field_enc(ins[4] or 0, fk + i * 7)
+		Kv[i] = ins[5] or 0
+	end
+	return OP, A, B, C, Kv
+end
+
+function SF.protect(source, opts)
+	opts = opts or {}
+	local seed = opts.seed
+	if not seed then seed = ((os.clock() * 1e6) % 1000003)
+		seed = (math.floor(seed) * 2654435761) % 2147483647
+	end
+	if seed == 0 then seed = 0x51F00D end
+
+	local S = assert(compile(source, seed), "compile failed")
+
+	local op_id, rng, used = {}, seed, {}
+	for _, name in ipairs(SEM) do
+		local id
+		repeat local v; v, rng = xs32(rng); id = 24 + (v % 190) until not used[id]
+		used[id] = true
+		op_id[name] = id
+	end
+	local fk = band(seed, 255)
+
+	local out = {}
+	local function L(s) out[#out+1] = s end
+
+	L("-- Protected With Soufuscator " .. SF._VERSION)
+	L("local _B=bit32 or bit")
+	L("local _X=_B.bxor local _A=_B.band local _R=_B.rshift local _L=_B.lshift local _N=_B.bnot")
+	L("local _P=pcall")
+	L("local _OK,_RET=_P(function()")
+	L("local _D=false")
+	L("do local a,b=_P(function()return debug end) if a and type(b)=='table' and (type(b.getinfo)=='function' or type(b.sethook)=='function' or type(b.getupvalue)=='function' or type(b.setupvalue)=='function') then _D=true end end")
+	L("do local g=rawget local n={'_DUMP','__HOOK','__ENV_LOG','__TRACE','__SPY','hookfunction','checkcaller','clonefunction','getscriptclosure','getloadedmodules','getgc','getreg'} for i=1,#n do if g(_G,n[i])~=nil then _D=true break end end end")
+	L(string.format("do local t=os.clock() local x=0 for i=1,%d do x=_X(x,i*i) end if (os.clock()-t)>%s then _D=true end end", 5200+(seed%800), tostring(0.25+(seed%19)/100)))
+	L(string.format("local _SEED=%d", seed % 2147483647))
+	L("local function _dec(bs,key) local o={} local k=key if _D then k=_X(k,0x5F3759DF) end for i=1,#bs do k=(k*1103515245+12345)%2147483648 o[i]=string.char(_X(bs[i],_A(_R(k,16),255))) end return table.concat(o) end")
+	L("local function _fd(v,i,m,fk) return _X(v,_A((fk+i*m),255))-37-_A((fk+i*m),255) end")
+
+	-- constants
+	local Kenc = {}
+	for i, val in ipairs(S.K) do
+		local key = (seed + i * 0x9E3779B9) % 2147483647
+		if type(val) == "string" then
+			local bs = encrypt_bytes(val, key)
+			local ps = {}
+			for j = 1, #bs do ps[j] = tostring(bs[j]) end
+			Kenc[i] = string.format("{1,%d,{%s}}", key, table.concat(ps, ","))
+		elseif type(val) == "number" then
+			-- split number via MBA-ish hide
+			local k2 = band(key, 0xFFFF)
+			local a = bxor(math.floor(val), k2)
+			Kenc[i] = string.format("{2,%d,%d}", a, k2)
+		elseif type(val) == "boolean" then
+			Kenc[i] = string.format("{3,%d}", val and 1 or 0)
+		else
+			Kenc[i] = "{4}"
+		end
+	end
+	L("local _KP={" .. table.concat(Kenc, ",") .. "}")
+	L("local _K={}")
+	L("for i=1,#_KP do local e=_KP[i] if e[1]==1 then _K[i]=_dec(e[3],e[2]) elseif e[1]==2 then _K[i]=_X(e[2],e[3]) elseif e[1]==3 then _K[i]=(e[2]~=0) else _K[i]=nil end end")
+
+	-- main proto + nested protos as encoded arrays
+	local function emit_soa(prefix, ops)
+		local OP, A, B, C, Kv = encode_proto_ops(ops, op_id, fk)
+		L(string.format("local %sOP={%s}", prefix, table.concat(OP, ",")))
+		L(string.format("local %sA={%s}", prefix, table.concat(A, ",")))
+		L(string.format("local %sB={%s}", prefix, table.concat(B, ",")))
+		L(string.format("local %sC={%s}", prefix, table.concat(C, ",")))
+		L(string.format("local %sKv={%s}", prefix, table.concat(Kv, ",")))
+	end
+	emit_soa("_", S.ops)
+
+	-- nested protos
+	L("local _PR={}")
+	for pi, proto in ipairs(S.protos) do
+		local OP, A, B, C, Kv = encode_proto_ops(proto.ops, op_id, fk + pi * 13)
+		L(string.format("_PR[%d]={OP={%s},A={%s},B={%s},C={%s},Kv={%s}}", pi,
+			table.concat(OP, ","), table.concat(A, ","), table.concat(B, ","), table.concat(C, ","), table.concat(Kv, ",")))
+	end
+
+	L(string.format("local _FK=%d", fk))
+	L("local _ENV=getfenv and getfenv() or _G")
+	L("local function _run(OP,A,B,C,Kv,fk,up)")
+	L("local R={} for i=0,255 do R[i]=nil end")
+	L("local pc=1")
+	L("while true do")
+	L("local op=OP[pc] if not op then break end")
+	L("local a=_fd(A[pc],pc,1,fk) local b=_fd(B[pc],pc,3,fk) local c=_fd(C[pc],pc,7,fk) local kv=Kv[pc]")
+	L("if _D and pc%11==0 then fk=_X(fk,pc) end")
+
+	-- custom handlers — MBA on ADD/SUB, scrambled order by sorted id
+	local items = {}
+	for name, id in pairs(op_id) do items[#items+1] = { id = id, name = name } end
+	table.sort(items, function(x, y) return x.id < y.id end)
+
+	local first = true
+	for _, e in ipairs(items) do
+		local id, name = e.id, e.name
+		local head = first and "if" or "elseif"
+		first = false
+		if name == "MOVE" then
+			L(string.format("%s op==%d then R[a]=R[b]", head, id))
+		elseif name == "LOADK" then
+			L(string.format("%s op==%d then R[a]=_K[kv]", head, id))
+		elseif name == "LOADN" then
+			L(string.format("%s op==%d then R[a]=kv", head, id))
+		elseif name == "LOADB" then
+			L(string.format("%s op==%d then R[a]=(b~=0)", head, id))
+		elseif name == "LOADNIL" then
+			L(string.format("%s op==%d then R[a]=nil", head, id))
+		elseif name == "GETGLOBAL" then
+			L(string.format("%s op==%d then R[a]=_ENV[_K[kv]]", head, id))
+		elseif name == "SETGLOBAL" then
+			L(string.format("%s op==%d then _ENV[_K[kv]]=R[a]", head, id))
+		elseif name == "GETTABLE" then
+			L(string.format("%s op==%d then R[a]=R[b][R[c]]", head, id))
+		elseif name == "SETTABLE" then
+			L(string.format("%s op==%d then R[a][R[b]]=R[c]", head, id))
+		elseif name == "NEWTABLE" then
+			L(string.format("%s op==%d then R[a]={}", head, id))
+		elseif name == "ADD" then
+			-- MBA: x+y = (x~y)+2*(x&y) for integer-ish; generic fallback
+			L(string.format("%s op==%d then local x,y=R[b],R[c] if type(x)=='number' and type(y)=='number' and x%%1==0 and y%%1==0 and x>=0 and y>=0 and x<2^31 and y<2^31 then R[a]=_X(x,y)+2*_A(x,y) else R[a]=x+y end", head, id))
+		elseif name == "SUB" then
+			L(string.format("%s op==%d then local x,y=R[b],R[c] R[a]=x+(-y)", head, id))
+		elseif name == "MUL" then
+			L(string.format("%s op==%d then R[a]=R[b]*R[c]", head, id))
+		elseif name == "DIV" then
+			L(string.format("%s op==%d then R[a]=R[b]/R[c]", head, id))
+		elseif name == "MOD" then
+			L(string.format("%s op==%d then R[a]=R[b]%%R[c]", head, id))
+		elseif name == "POW" then
+			L(string.format("%s op==%d then R[a]=R[b]^R[c]", head, id))
+		elseif name == "UNM" then
+			L(string.format("%s op==%d then R[a]=-R[b]", head, id))
+		elseif name == "NOT" then
+			L(string.format("%s op==%d then R[a]=not R[b]", head, id))
+		elseif name == "LEN" then
+			L(string.format("%s op==%d then R[a]=#R[b]", head, id))
+		elseif name == "CONCAT" then
+			L(string.format("%s op==%d then R[a]=tostring(R[b])..tostring(R[c])", head, id))
+		elseif name == "JMP" then
+			L(string.format("%s op==%d then pc=pc+kv goto cont", head, id))
+		elseif name == "EQ" then
+			L(string.format("%s op==%d then R[a]=(R[b]==R[c])", head, id))
+		elseif name == "LT" then
+			L(string.format("%s op==%d then R[a]=R[b]<R[c]", head, id))
+		elseif name == "LE" then
+			L(string.format("%s op==%d then R[a]=R[b]<=R[c]", head, id))
+		elseif name == "TEST" then
+			L(string.format("%s op==%d then if not R[a] then pc=pc+1 end", head, id))
+		elseif name == "TESTF" then
+			L(string.format("%s op==%d then if R[a] then pc=pc+1 end", head, id))
+		elseif name == "CALL" then
+			L(string.format("%s op==%d then local fn=R[a] local n=b local args={} for i=1,n do args[i]=R[a+i] end local rr={fn((table.unpack or unpack)(args,1,n))} R[a]=rr[1] for i=2,#rr do R[a+i-1]=rr[i] end", head, id))
+		elseif name == "RETURN" then
+			L(string.format("%s op==%d then if b==0 then return else return R[a] end", head, id))
+		elseif name == "SELF" then
+			L(string.format("%s op==%d then local t=R[b] R[a+1]=t R[a]=t[R[c]]", head, id))
+		elseif name == "FORPREP" then
+			L(string.format("%s op==%d then R[a]=R[a]-R[b] pc=pc+kv goto cont", head, id))
+		elseif name == "FORLOOP" then
+			L(string.format("%s op==%d then R[a]=R[a]+R[c] local st,i,l=R[c],R[a],R[b] if ((st>0 and i<=l) or (st<=0 and i>=l)) then pc=pc+kv goto cont end", head, id))
+		elseif name == "CLOSURE" then
+			L(string.format("%s op==%d then local pr=_PR[kv] R[a]=function(...) local args={...} local up={} return _run(pr.OP,pr.A,pr.B,pr.C,pr.Kv,fk+%d,up) end", head, id, 17))
+		elseif name == "TFORCALL" then
+			L(string.format("%s op==%d then local n=b local g=R[a] if type(g)=='function' then local rr={g(R[a+1],R[a+2])} for i=1,n do R[a+i]=rr[i] end if rr[1]==nil then pc=pc+1 end else pc=pc+1 end", head, id))
+		elseif name == "HALT" then
+			L(string.format("%s op==%d then break", head, id))
+		else
+			L(string.format("%s op==%d then", head, id))
+		end
+	end
+	L("end")
+	L("::cont::")
+	L("pc=pc+1")
+	L("end")
+	L("end")
+	L("return _run(_OP,_A,_B,_C,_Kv,_FK,{})")
+	L("end)")
+	L("if not _OK then end")
+
+	return table.concat(out, "\\n")
+end
+
+function SF.protect_file(path_in, path_out, opts)
+	local f = assert(io.open(path_in, "rb"))
+	local src = f:read("*a"); f:close()
+	local out = SF.protect(src, opts)
+	local g = assert(io.open(path_out, "wb"))
+	g:write(out); g:close()
+	return #out
+end
+
+return SF
+`;
+
+const $ = (id) => document.getElementById(id);
+const status = (msg, cls) => { const s = $("status"); s.textContent = msg; s.className = "status" + (cls ? " " + cls : ""); };
+
+let fengariReady = false;
+let protectFn = null;
+
+function bootLua() {
+  try {
+    if (typeof fengari === "undefined") {
+      status("Fengari failed to load — check CDN", "err");
+      return;
+    }
+    const L = fengari.L;
+    const lua = fengari.lua;
+    const lauxlib = fengari.lauxlib;
+    const lualib = fengari.lualib;
+    const state = lauxlib.luaL_newstate();
+    lualib.luaL_openlibs(state);
+    // load module
+    const code = MODULE_LUA;
+    const load = lauxlib.luaL_loadstring(state, fengari.to_luastring(code));
+    if (load !== lua.LUA_OK) {
+      status("Module load error", "err");
+      return;
+    }
+    if (lua.lua_pcall(state, 0, 1, 0) !== lua.LUA_OK) {
+      status("Module init error: " + fengari.to_jsstring(lua.lua_tostring(state, -1)), "err");
+      return;
+    }
+    // module return value on stack — keep as global SF
+    lua.lua_setglobal(state, fengari.to_luastring("SF"));
+    protectFn = (src) => {
+      lua.lua_getglobal(state, fengari.to_luastring("SF"));
+      lua.lua_getfield(state, -1, fengari.to_luastring("protect"));
+      lua.lua_remove(state, -2);
+      lua.lua_pushstring(state, fengari.to_luastring(src));
+      // opts table with random seed
+      lua.lua_newtable(state);
+      lua.lua_pushinteger(state, (Math.floor(Math.random() * 1e9) ^ Date.now()) >>> 0);
+      lua.lua_setfield(state, -2, fengari.to_luastring("seed"));
+      if (lua.lua_pcall(state, 2, 1, 0) !== lua.LUA_OK) {
+        const err = fengari.to_jsstring(lua.lua_tostring(state, -1));
+        lua.lua_pop(state, 1);
+        throw new Error(err || "protect failed");
+      }
+      const result = fengari.to_jsstring(lua.lua_tostring(state, -1));
+      lua.lua_pop(state, 1);
+      return result;
+    };
+    fengariReady = true;
+    status("Engine ready · all layers max", "ok");
+  } catch (e) {
+    status(String(e.message || e), "err");
+  }
+}
+
+$("btnUpload").onclick = () => $("fileIn").click();
+$("fileIn").onchange = async (e) => {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  $("src").value = await f.text();
+  status("Loaded " + f.name, "ok");
+};
+$("btnClear").onclick = () => { $("src").value = ""; $("out").value = ""; $("btnCopy").disabled = true; $("btnDownload").disabled = true; status("Cleared"); };
+
+$("btnProtect").onclick = () => {
+  const src = $("src").value;
+  if (!src.trim()) {
+    status("Paste or upload source first", "err");
+    $("src").style.boxShadow = "0 0 0 3px rgba(248,113,113,.35)";
+    setTimeout(() => $("src").style.boxShadow = "", 600);
+    return;
+  }
+  if (!fengariReady || !protectFn) {
+    status("Engine not ready", "err");
+    return;
+  }
+  $("btnProtect").disabled = true;
+  status("Protecting…");
+  setTimeout(() => {
+    try {
+      const out = protectFn(src);
+      $("out").value = out;
+      $("btnCopy").disabled = false;
+      $("btnDownload").disabled = false;
+      status("Protected · " + out.length + " bytes · Soufuscator 1.2.0", "ok");
+    } catch (err) {
+      status(String(err.message || err), "err");
+    }
+    $("btnProtect").disabled = false;
+  }, 30);
+};
+
+$("btnCopy").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText($("out").value);
+    status("Copied to clipboard", "ok");
+  } catch {
+    status("Copy failed", "err");
+  }
+};
+
+$("btnDownload").onclick = () => {
+  const blob = new Blob([$("out").value], { type: "text/plain" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "protected.lua";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  status("Download started", "ok");
+};
+
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bootLua);
+else bootLua();
+</script>
+</body>
+</html>
